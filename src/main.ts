@@ -3,7 +3,7 @@ import { EditorView } from "@codemirror/view";
 import { processReadingView } from "./reading-view";
 import {
   didaHighlightExtension,
-  setHighlightIntensity,
+  setHighlightLighten,
   refreshDecorationEffect,
 } from "./live-preview";
 import { DidaSettingsTab, DEFAULT_SETTINGS, type DidaSettings } from "./settings";
@@ -13,9 +13,9 @@ export default class Dida365RendererPlugin extends Plugin {
 
   async onload(): Promise<void> {
     await this.loadSettings();
-    setHighlightIntensity(this.settings.intensity);
+    setHighlightLighten(this.settings.lighten);
 
-    this.registerMarkdownPostProcessor((el) => processReadingView(el, this.settings.intensity));
+    this.registerMarkdownPostProcessor((el) => processReadingView(el, this.settings.lighten));
     this.registerEditorExtension(didaHighlightExtension);
 
     this.refreshHighlightEditors();
@@ -30,9 +30,9 @@ export default class Dida365RendererPlugin extends Plugin {
     await this.saveData(this.settings);
   }
 
-  /** 设置变更后，同步当前浓郁度并让所有打开的编辑器重算装饰。 */
+  /** 设置变更后，同步当前提亮比例并让所有打开的编辑器重算装饰。 */
   refreshHighlightEditors(): void {
-    setHighlightIntensity(this.settings.intensity);
+    setHighlightLighten(this.settings.lighten);
     for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
       const view = leaf.view as MarkdownView;
       const cm = (view.editor as unknown as { cm?: EditorView }).cm;

@@ -2,12 +2,12 @@ import { App, PluginSettingTab, Setting } from "obsidian";
 import type Dida365RendererPlugin from "./main";
 
 export interface DidaSettings {
-  /** 6 位 RGB 高亮的颜色浓郁度（0-100，100 = 原色） */
-  intensity: number;
+  /** 6 位 RGB 高亮的提亮比例（0-100，60 = 滴答清单标准） */
+  lighten: number;
 }
 
 export const DEFAULT_SETTINGS: DidaSettings = {
-  intensity: 100,
+  lighten: 60,
 };
 
 export class DidaSettingsTab extends PluginSettingTab {
@@ -20,17 +20,17 @@ export class DidaSettingsTab extends PluginSettingTab {
     containerEl.empty();
 
     new Setting(containerEl)
-      .setName("彩色高亮浓郁度")
+      .setName("高亮提亮比例")
       .setDesc(
-        "100% = 鲜艳原色；调低后向 Obsidian 主题的默认高亮色柔和混合（不发灰）。自带透明度的 4/8 位颜色不受影响。"
+        "0% = 原色；60% = 与滴答清单一致（保持色相与饱和度，只把明度向白色推进）；100% = 纯白。自带透明度的 4/8 位颜色不受影响。"
       )
       .addSlider((slider) =>
         slider
           .setLimits(0, 100, 5)
-          .setValue(this.plugin.settings.intensity)
+          .setValue(this.plugin.settings.lighten)
           .setDynamicTooltip()
           .onChange(async (value) => {
-            this.plugin.settings.intensity = value;
+            this.plugin.settings.lighten = value;
             await this.plugin.saveSettings();
             this.plugin.refreshHighlightEditors();
           })

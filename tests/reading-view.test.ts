@@ -8,9 +8,9 @@ describe("processReadingView", () => {
     expect(document.getElementById("root")!.innerHTML).toBe("<mark>核心交互</mark>");
   });
 
-  it("把已解析的 =={#hex}text== 去令牌并着色", () => {
+  it("把已解析的 =={#hex}text== 去令牌并着色（提亮 0% = 原色）", () => {
     document.body.innerHTML = '<div id="root"><mark>{#57dee2}核心交互</mark></div>';
-    processReadingView(document.getElementById("root")!);
+    processReadingView(document.getElementById("root")!, 0);
     const mark = document.getElementById("root")!.querySelector("mark")!;
     expect(mark.textContent).toBe("核心交互");
     expect(mark.getAttribute("style")).toContain("#57dee2");
@@ -46,11 +46,11 @@ describe("processReadingView", () => {
     expect(document.getElementById("root")!.innerHTML).toBe("<mark>a</mark> b <mark>c</mark>");
   });
 
-  it("6 位颜色按设置的浓郁度柔和渲染（50% → color-mix）", () => {
+  it("6 位颜色按设置的提亮比例渲染（60% → 滴答式提亮）", () => {
     document.body.innerHTML = '<div id="root"><mark>{#57dee2}核心交互</mark></div>';
-    processReadingView(document.getElementById("root")!, 50);
+    processReadingView(document.getElementById("root")!, 60);
     const mark = document.getElementById("root")!.querySelector("mark")!;
-    expect(mark.getAttribute("style")).toContain("color-mix");
+    expect(mark.getAttribute("style")).toContain("#bcf2f3");
   });
 
   it("实时预览环境（.cm-editor 内）不处理，交给 CM6 装饰", () => {

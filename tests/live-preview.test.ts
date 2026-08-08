@@ -69,14 +69,12 @@ describe("buildHighlightDecorations - ::高亮::", () => {
   });
 });
 
-describe("buildHighlightDecorations - 浓郁度", () => {
-  it("6 位颜色按设置的浓郁度柔和渲染（50% → color-mix）", () => {
+describe("buildHighlightDecorations - 提亮比例", () => {
+  it("6 位颜色按设置的提亮比例渲染（60% → 滴答式提亮）", () => {
     const text = "=={#57dee2}核心交互==";
-    const descs = buildHighlightDecorations(text, 0, [], noSkip, 50);
+    const descs = buildHighlightDecorations(text, 0, [], noSkip, 60);
     const mark = marks(descs)[0];
-    expect(mark.decoration.spec.attributes?.style).toBe(
-      "background-color:color-mix(in oklab, #57dee2 50%, var(--text-highlight-bg, #ffff00))"
-    );
+    expect(mark.decoration.spec.attributes?.style).toBe("background-color:#bcf2f3");
   });
 });
 

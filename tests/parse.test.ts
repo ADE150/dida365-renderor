@@ -5,7 +5,7 @@ import {
   findAllHighlights,
   parseColorTokenPrefix,
   isValidHex,
-  applySoftness,
+  applyLighten,
 } from "../src/parse";
 
 describe("isValidHex", () => {
@@ -111,35 +111,33 @@ describe("parseColorTokenPrefix", () => {
   });
 });
 
-describe("applySoftness", () => {
-  it("100% 时保持原色（不发灰、不混合）", () => {
-    expect(applySoftness("57dee2", 100)).toBe("#57dee2");
+describe("applyLighten", () => {
+  it("0% 时保持原色", () => {
+    expect(applyLighten("57dee2", 0)).toBe("#57dee2");
   });
 
-  it("50% 时与主题默认高亮色 color-mix 混合", () => {
-    expect(applySoftness("57dee2", 50)).toBe(
-      "color-mix(in oklab, #57dee2 50%, var(--text-highlight-bg, #ffff00))"
-    );
+  it("60%（滴答清单标准）时按 HSL 提亮，色相不变", () => {
+    expect(applyLighten("57dee2", 60)).toBe("#bcf2f3");
+  });
+
+  it("100% 时接近纯白", () => {
+    expect(applyLighten("57dee2", 100)).toBe("#ffffff");
   });
 
   it("自带 alpha 的 8 位颜色不受影响", () => {
-    expect(applySoftness("ff000080", 50)).toBe("#ff000080");
+    expect(applyLighten("ff000080", 60)).toBe("#ff000080");
   });
 
   it("自带 alpha 的 4 位颜色不受影响", () => {
-    expect(applySoftness("f00f", 50)).toBe("#f00f");
+    expect(applyLighten("f00f", 60)).toBe("#f00f");
   });
 
-  it("3 位简写 RGB 同样参与混合", () => {
-    expect(applySoftness("f00", 50)).toBe(
-      "color-mix(in oklab, #f00 50%, var(--text-highlight-bg, #ffff00))"
-    );
+  it("3 位简写 RGB 同样提亮", () => {
+    expect(applyLighten("f00", 60)).toBe("#ff9999");
   });
 
   it("超出 0-100 的百分比被钳制", () => {
-    expect(applySoftness("57dee2", 150)).toBe("#57dee2");
-    expect(applySoftness("57dee2", -10)).toBe(
-      "color-mix(in oklab, #57dee2 0%, var(--text-highlight-bg, #ffff00))"
-    );
+    expect(applyLighten("57dee2", 150)).toBe("#ffffff");
+    expect(applyLighten("57dee2", -10)).toBe("#57dee2");
   });
 });

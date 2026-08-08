@@ -95,19 +95,89 @@ export function findAllHighlights(text: string): DidaHighlightMatch[] {
   return [...colored, ...colon].sort((a, b) => a.from - b.from);
 }
 
+/** 3 位简写 hex 展开为 6 位 */
+function expandHex(hex: string): string {
+  return hex.length === 3
+    ? hex
+        .split("")
+        .map((c) => c + c)
+        .join("")
+    : hex;
+}
+
+function hexToRgb(hex: string): { r: number; g: number; b: number } {
+  const h = expandHex(hex);
+  return {
+    r: parseInt(h.slice(0, 2), 16),
+    g: parseInt(h.slice(2, 4), 16),
+    b: parseInt(h.slice(4, 6), 16),
+  };
+}
+
+function rgbToHsl(r: number, g: number, b: number): { h: number; s: number; l: number } {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const l = (max + min) / 2;
+  let h = 0;
+  let s = 0;
+  const d = max - min;
+  if (d !== 0) {
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case rn:
+        h = (gn - bn) / d + (gn < bn ? 6 : 0);
+        break;
+      case gn:
+        h = (bn - rn) / d + 2;
+        break;
+      default:
+        h = (rn - gn) / d + 4;
+    }
+    h *= 60;
+  }
+  return { h, s, l };
+}
+
+function hslToRgb(h: number, s: number, l: number): { r: number; g: number; b: number } {
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const hp = h / 60;
+  const x = c * (1 - Math.abs((hp % 2) - 1));
+  let rp = 0;
+  let gp = 0;
+  let bp = 0;
+  if (hp < 1) [rp, gp, bp] = [c, x, 0];
+  else if (hp < 2) [rp, gp, bp] = [x, c, 0];
+  else if (hp < 3) [rp, gp, bp] = [0, c, x];
+  else if (hp < 4) [rp, gp, bp] = [0, x, c];
+  else if (hp < 5) [rp, gp, bp] = [x, 0, c];
+  else [rp, gp, bp] = [c, 0, x];
+  const m = l - c / 2;
+  return {
+    r: Math.round((rp + m) * 255),
+    g: Math.round((gp + m) * 255),
+    b: Math.round((bp + m) * 255),
+  };
+}
+
 /**
- * 给 6 位 RGB（及 3 位简写）高亮应用「颜色浓郁度」，返回完整 CSS 颜色字符串。
- * - 100%：保持原色（不透明、不发灰）。
- * - 调低：向 Obsidian 主题默认高亮色 color-mix 混合，得到柔和淡彩（色相偏暖、不发灰）。
- * 自带透明度的 4/8 位颜色不改。percent 超出 0-100 时钳制。
+ * 滴答清单风格提亮：保持色相与饱和度，把明度向白色推进 percent%。
+ * - percent = 60 与滴答清单实际显示一致（L' = 0.4×L + 0.6×255）。
+ * - 自带透明度的 4/8 位颜色不改。percent 超出 0-100 时钳制。
  */
-export function applySoftness(hex: string, percent: number): string {
+export function applyLighten(hex: string, percent: number): string {
   if (hex.length === 4 || hex.length === 8) {
     return `#${hex}`;
   }
-  const clamped = Math.max(0, Math.min(100, percent));
-  if (clamped >= 100) return `#${hex}`;
-  return `color-mix(in oklab, #${hex} ${clamped}%, var(--text-highlight-bg, #ffff00))`;
+  const p = Math.max(0, Math.min(100, percent));
+  if (p <= 0) return `#${hex}`;
+  const { r, g, b } = hexToRgb(hex);
+  const { h, s, l } = rgbToHsl(r, g, b);
+  const l2 = l + (1 - l) * (p / 100);
+  const out = hslToRgb(h, s, l2);
+  return `#${[out.r, out.g, out.b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
 }
 
 /** 判断文本开头是否带颜色令牌；合法则返回 {hex, rest}，否则 null。 */
