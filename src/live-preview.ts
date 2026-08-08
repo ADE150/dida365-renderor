@@ -46,10 +46,37 @@ const SKIP_TOKENS = new Set([
   "comment",
 ]);
 
+/** 应跳过的语法树节点类型名（覆盖行内代码、代码块、HTML 注释等） */
+const SKIP_NODE_NAMES = new Set([
+  "InlineCode",
+  "CodeText",
+  "CodeMark",
+  "FencedCode",
+  "CodeBlock",
+  "CodeInfo",
+  "Comment",
+]);
+
+export interface NamedSyntaxNode {
+  type: { name: string };
+  parent?: NamedSyntaxNode | null;
+}
+
+/** 节点自身或任一祖先的类型名是否命中跳过名单（行内代码/代码块/注释等） */
+export function isInSkippedNodeType(node: NamedSyntaxNode | null): boolean {
+  let n: NamedSyntaxNode | null = node;
+  while (n) {
+    if (SKIP_NODE_NAMES.has(n.type.name)) return true;
+    n = n.parent ?? null;
+  }
+  return false;
+}
+
 export function shouldSkipState(state: EditorState, pos: number): boolean {
   const tree = syntaxTree(state);
   if (tree.length === 0) return false;
   const node = tree.resolveInner(pos, 0);
+  if (isInSkippedNodeType(node as unknown as NamedSyntaxNode)) return true;
   const cls = node.type.prop(tokenClassNodeProp) ?? "";
   return cls.split(" ").some((c) => SKIP_TOKENS.has(c));
 }

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { Decoration } from "@codemirror/view";
-import { buildHighlightDecorations } from "../src/live-preview";
+import { buildHighlightDecorations, isInSkippedNodeType } from "../src/live-preview";
 
 const noSkip = () => false;
 
@@ -75,6 +75,43 @@ describe("buildHighlightDecorations - 提亮比例", () => {
     const descs = buildHighlightDecorations(text, 0, [], noSkip, 60);
     const mark = marks(descs)[0];
     expect(mark.decoration.spec.attributes?.style).toBe("background-color:#bcf2f3");
+  });
+});
+
+describe("isInSkippedNodeType - 语法树节点类型检查", () => {
+  it("行内代码节点应跳过（InlineCode/CodeText/CodeMark）", () => {
+    expect(isInSkippedNodeType({ type: { name: "InlineCode" } })).toBe(true);
+    expect(isInSkippedNodeType({ type: { name: "CodeText" } })).toBe(true);
+    expect(isInSkippedNodeType({ type: { name: "CodeMark" } })).toBe(true);
+  });
+
+  it("代码块节点应跳过（FencedCode/CodeBlock）", () => {
+    expect(isInSkippedNodeType({ type: { name: "FencedCode" } })).toBe(true);
+    expect(isInSkippedNodeType({ type: { name: "CodeBlock" } })).toBe(true);
+  });
+
+  it("HTML 注释应跳过", () => {
+    expect(isInSkippedNodeType({ type: { name: "Comment" } })).toBe(true);
+  });
+
+  it("普通段落/强调节点不跳过", () => {
+    expect(isInSkippedNodeType({ type: { name: "Paragraph" } })).toBe(false);
+    expect(isInSkippedNodeType({ type: { name: "Emphasis" } })).toBe(false);
+  });
+
+  it("向上遍历祖先节点", () => {
+    // 行内代码的文本节点 → 祖先 InlineCode 命中
+    const inInlineCode = {
+      type: { name: "CodeText" },
+      parent: { type: { name: "InlineCode" }, parent: null },
+    };
+    expect(isInSkippedNodeType(inInlineCode)).toBe(true);
+    // 加粗文本 → 祖先 Paragraph 不命中
+    const inBold = {
+      type: { name: "StrongEmphasis" },
+      parent: { type: { name: "Paragraph" }, parent: null },
+    };
+    expect(isInSkippedNodeType(inBold)).toBe(false);
   });
 });
 
