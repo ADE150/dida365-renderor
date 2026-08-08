@@ -1,7 +1,8 @@
 import { Plugin } from "obsidian";
+import { processReadingView } from "./reading-view";
 
 export default class Dida365RendererPlugin extends Plugin {
   async onload(): Promise<void> {
-    console.log("dida365-renderor: 插件已加载");
+    this.registerMarkdownPostProcessor((el) => processReadingView(el));
   }
 }
