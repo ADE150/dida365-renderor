@@ -96,26 +96,18 @@ export function findAllHighlights(text: string): DidaHighlightMatch[] {
 }
 
 /**
- * 给 6 位 RGB（及 3 位简写）高亮应用默认不透明度，返回完整 CSS 颜色字符串。
- * 自带透明度的 4/8 位颜色不改。opacityPercent 超出 0-100 时钳制。
+ * 给 6 位 RGB（及 3 位简写）高亮应用「颜色浓郁度」，返回完整 CSS 颜色字符串。
+ * - 100%：保持原色（不透明、不发灰）。
+ * - 调低：向 Obsidian 主题默认高亮色 color-mix 混合，得到柔和淡彩（色相偏暖、不发灰）。
+ * 自带透明度的 4/8 位颜色不改。percent 超出 0-100 时钳制。
  */
-export function applyOpacity(hex: string, opacityPercent: number): string {
+export function applySoftness(hex: string, percent: number): string {
   if (hex.length === 4 || hex.length === 8) {
     return `#${hex}`;
   }
-  let rgb = hex;
-  if (hex.length === 3) {
-    rgb = hex
-      .split("")
-      .map((c) => c + c)
-      .join("");
-  }
-  const clamped = Math.max(0, Math.min(100, opacityPercent));
-  if (clamped >= 100) return `#${rgb}`;
-  const alpha = Math.round((clamped / 100) * 255)
-    .toString(16)
-    .padStart(2, "0");
-  return `#${rgb}${alpha}`;
+  const clamped = Math.max(0, Math.min(100, percent));
+  if (clamped >= 100) return `#${hex}`;
+  return `color-mix(in oklab, #${hex} ${clamped}%, var(--text-highlight-bg, #ffff00))`;
 }
 
 /** 判断文本开头是否带颜色令牌；合法则返回 {hex, rest}，否则 null。 */

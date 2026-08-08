@@ -46,11 +46,11 @@ describe("processReadingView", () => {
     expect(document.getElementById("root")!.innerHTML).toBe("<mark>a</mark> b <mark>c</mark>");
   });
 
-  it("6 位颜色按设置的不透明度渲染（50%）", () => {
+  it("6 位颜色按设置的浓郁度柔和渲染（50% → color-mix）", () => {
     document.body.innerHTML = '<div id="root"><mark>{#57dee2}核心交互</mark></div>';
     processReadingView(document.getElementById("root")!, 50);
     const mark = document.getElementById("root")!.querySelector("mark")!;
-    expect(mark.getAttribute("style")).toContain("#57dee280");
+    expect(mark.getAttribute("style")).toContain("color-mix");
   });
 
   it("实时预览环境（.cm-editor 内）不处理，交给 CM6 装饰", () => {

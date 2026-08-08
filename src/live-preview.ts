@@ -8,13 +8,13 @@ import {
 import { EditorState, StateEffect } from "@codemirror/state";
 import type { Range } from "@codemirror/state";
 import { syntaxTree, tokenClassNodeProp } from "@codemirror/language";
-import { findAllHighlights, applyOpacity } from "./parse";
+import { findAllHighlights, applySoftness } from "./parse";
 
-/** 6 位 RGB 高亮的当前默认不透明度（0-100），由设置面板更新。 */
-let currentOpacity = 100;
+/** 6 位 RGB 高亮的当前颜色浓郁度（0-100，100 = 原色），由设置面板更新。 */
+let currentIntensity = 100;
 
-export function setHighlightOpacity(opacity: number): void {
-  currentOpacity = opacity;
+export function setHighlightIntensity(intensity: number): void {
+  currentIntensity = intensity;
 }
 
 /** 触发所有打开编辑器重算装饰的状态效果（设置变更时派发）。 */
@@ -70,7 +70,7 @@ export function buildHighlightDecorations(
   base: number,
   selection: Array<[number, number]>,
   shouldSkip: (pos: number) => boolean,
-  opacity = 100
+  intensity = 100
 ): DecorationDescriptor[] {
   const descs: DecorationDescriptor[] = [];
   const inSelection = (from: number, to: number) =>
@@ -89,7 +89,7 @@ export function buildHighlightDecorations(
         from: innerFrom,
         to: innerTo,
         decoration: Decoration.mark({
-          attributes: { style: `background-color:${applyOpacity(m.hex, opacity)}` },
+          attributes: { style: `background-color:${applySoftness(m.hex, intensity)}` },
         }),
       });
       if (!editing) {
@@ -142,7 +142,7 @@ class DidaHighlightViewPlugin {
         from,
         selection,
         (pos) => shouldSkipState(view.state, pos),
-        currentOpacity
+        currentIntensity
       );
       for (const d of descs) {
         all.push(d.decoration.range(d.from, d.to));
