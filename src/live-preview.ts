@@ -179,13 +179,16 @@ class DidaHighlightViewPlugin {
     const selection = view.state.selection.ranges.map(
       (r) => [r.from, r.to] as [number, number]
     );
+    // 实时预览语法树不表示行内代码；行内代码/链接在 DOM 中由 cm-inline-code / cm-link 类标识
+    const shouldSkip = (pos: number): boolean =>
+      shouldSkipState(view.state, pos) || this.isInCodeContext(view, pos);
     for (const { from, to } of view.visibleRanges) {
       const text = view.state.doc.sliceString(from, to);
       const descs = buildHighlightDecorations(
         text,
         from,
         selection,
-        (pos) => shouldSkipState(view.state, pos),
+        shouldSkip,
         currentLighten
       );
       for (const d of descs) {
@@ -194,6 +197,20 @@ class DidaHighlightViewPlugin {
     }
     return Decoration.set(all, true);
   }
+
+  /** 判断某文档位置是否落在行内代码或链接的渲染 span 内（cm-inline-code / cm-link） */
+  private isInCodeContext(view: EditorView, pos: number): boolean {
+    try {
+      const dn = view.domAtPos(pos);
+      const el =
+        dn.node.nodeType === 1 ? (dn.node as HTMLElement) : dn.node.parentElement;
+      return !!el?.closest(".cm-inline-code, .cm-link");
+    } catch {
+      // DOM 未就绪时忽略，等待下次重算
+      return false;
+    }
+  }
+
 }
 
 export const didaHighlightExtension = ViewPlugin.fromClass(
