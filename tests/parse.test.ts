@@ -5,6 +5,7 @@ import {
   findAllHighlights,
   parseColorTokenPrefix,
   isValidHex,
+  applyOpacity,
 } from "../src/parse";
 
 describe("isValidHex", () => {
@@ -107,5 +108,36 @@ describe("parseColorTokenPrefix", () => {
   it("无令牌或非法令牌返回 null", () => {
     expect(parseColorTokenPrefix("核心交互")).toBeNull();
     expect(parseColorTokenPrefix("{#12345}abc")).toBeNull();
+  });
+});
+
+describe("applyOpacity", () => {
+  it("6 位 RGB 在 100% 时不附加 alpha", () => {
+    expect(applyOpacity("57dee2", 100)).toBe("#57dee2");
+  });
+
+  it("6 位 RGB 在 50% 时附加 alpha（255*0.5≈128=80）", () => {
+    expect(applyOpacity("57dee2", 50)).toBe("#57dee280");
+  });
+
+  it("6 位 RGB 在 0% 时 alpha 为 00", () => {
+    expect(applyOpacity("57dee2", 0)).toBe("#57dee200");
+  });
+
+  it("自带 alpha 的 8 位颜色不受影响", () => {
+    expect(applyOpacity("ff000080", 50)).toBe("#ff000080");
+  });
+
+  it("自带 alpha 的 4 位颜色不受影响", () => {
+    expect(applyOpacity("f00f", 50)).toBe("#f00f");
+  });
+
+  it("3 位简写 RGB 展开为 6 位再附加 alpha", () => {
+    expect(applyOpacity("f00", 50)).toBe("#ff000080");
+  });
+
+  it("超出 0-100 的百分比被钳制", () => {
+    expect(applyOpacity("57dee2", 150)).toBe("#57dee2");
+    expect(applyOpacity("57dee2", -10)).toBe("#57dee200");
   });
 });

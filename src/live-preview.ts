@@ -5,10 +5,20 @@ import {
   ViewUpdate,
   WidgetType,
 } from "@codemirror/view";
-import { EditorState } from "@codemirror/state";
+import { EditorState, StateEffect } from "@codemirror/state";
 import type { Range } from "@codemirror/state";
 import { syntaxTree, tokenClassNodeProp } from "@codemirror/language";
-import { findAllHighlights } from "./parse";
+import { findAllHighlights, applyOpacity } from "./parse";
+
+/** 6 位 RGB 高亮的当前默认不透明度（0-100），由设置面板更新。 */
+let currentOpacity = 100;
+
+export function setHighlightOpacity(opacity: number): void {
+  currentOpacity = opacity;
+}
+
+/** 触发所有打开编辑器重算装饰的状态效果（设置变更时派发）。 */
+export const refreshDecorationEffect = StateEffect.define<null>();
 
 /** 用于隐藏分隔符/颜色令牌的零宽 widget */
 class ZeroWidthWidget extends WidgetType {
@@ -59,7 +69,8 @@ export function buildHighlightDecorations(
   text: string,
   base: number,
   selection: Array<[number, number]>,
-  shouldSkip: (pos: number) => boolean
+  shouldSkip: (pos: number) => boolean,
+  opacity = 100
 ): DecorationDescriptor[] {
   const descs: DecorationDescriptor[] = [];
   const inSelection = (from: number, to: number) =>
@@ -78,7 +89,7 @@ export function buildHighlightDecorations(
         from: innerFrom,
         to: innerTo,
         decoration: Decoration.mark({
-          attributes: { style: `background-color:#${m.hex}` },
+          attributes: { style: `background-color:${applyOpacity(m.hex, opacity)}` },
         }),
       });
       if (!editing) {
@@ -111,7 +122,10 @@ class DidaHighlightViewPlugin {
   }
 
   update(update: ViewUpdate): void {
-    if (update.docChanged || update.viewportChanged || update.selectionSet) {
+    const settingsChanged = update.transactions.some((t) =>
+      t.effects.some((e) => e.is(refreshDecorationEffect))
+    );
+    if (update.docChanged || update.viewportChanged || update.selectionSet || settingsChanged) {
       this.decorations = this.recompute(update.view);
     }
   }
@@ -127,7 +141,8 @@ class DidaHighlightViewPlugin {
         text,
         from,
         selection,
-        (pos) => shouldSkipState(view.state, pos)
+        (pos) => shouldSkipState(view.state, pos),
+        currentOpacity
       );
       for (const d of descs) {
         all.push(d.decoration.range(d.from, d.to));

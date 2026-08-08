@@ -69,6 +69,15 @@ describe("buildHighlightDecorations - ::高亮::", () => {
   });
 });
 
+describe("buildHighlightDecorations - 不透明度", () => {
+  it("6 位颜色按设置的不透明度渲染（50%）", () => {
+    const text = "=={#57dee2}核心交互==";
+    const descs = buildHighlightDecorations(text, 0, [], noSkip, 50);
+    const mark = marks(descs)[0];
+    expect(mark.decoration.spec.attributes?.style).toBe("background-color:#57dee280");
+  });
+});
+
 describe("buildHighlightDecorations - 边界", () => {
   it("shouldSkip 返回 true 时不生成装饰", () => {
     const descs = buildHighlightDecorations("::x::", 0, [], () => true);
