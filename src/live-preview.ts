@@ -7,6 +7,7 @@ import {
 } from "@codemirror/view";
 import { EditorState, StateEffect } from "@codemirror/state";
 import type { Range } from "@codemirror/state";
+import type { SyntaxNode } from "@lezer/common";
 import { syntaxTree, tokenClassNodeProp } from "@codemirror/language";
 import { findAllHighlights, applyLighten } from "./parse";
 
@@ -38,23 +39,33 @@ class ZeroWidthWidget extends WidgetType {
 
 const zeroWidth = (): ZeroWidthWidget => new ZeroWidthWidget();
 
-/** 应跳过的语法树节点 token 类（具体类名以 Obsidian 实际为准，真机验证时核对） */
+/**
+ * 应跳过的语法树节点 token 类。
+ * 依据 Obsidian 打包的解析器源码（obsidian.asar）核实：
+ * 行内代码 token 类为 `inline-code`，围栏代码块为 `hmd-codeblock`。
+ */
 const SKIP_TOKENS = new Set([
   "hmd-codeblock",
   "hmd-frontmatter",
   "hmd-math",
   "comment",
+  "inline-code",
+  "formatting-math-begin",
+  "formatting-math",
 ]);
 
-/** 应跳过的语法树节点类型名（覆盖行内代码、代码块、HTML 注释等） */
+/**
+ * 应跳过的语法树节点类型名（Obsidian 真实节点名，小驼峰，非 lezer 标准名）。
+ * 依据 obsidian.asar 核实：行内代码 `inlineCode`、围栏代码块 `fencedCode`、缩进代码块 `indentedCode`。
+ */
 const SKIP_NODE_NAMES = new Set([
-  "InlineCode",
-  "CodeText",
-  "CodeMark",
-  "FencedCode",
-  "CodeBlock",
-  "CodeInfo",
+  "inlineCode",
+  "fencedCode",
+  "indentedCode",
   "Comment",
+  "inlineMath",
+  "MathBlock",
+  "math-block",
 ]);
 
 export interface NamedSyntaxNode {
@@ -77,8 +88,14 @@ export function shouldSkipState(state: EditorState, pos: number): boolean {
   if (tree.length === 0) return false;
   const node = tree.resolveInner(pos, 0);
   if (isInSkippedNodeType(node as unknown as NamedSyntaxNode)) return true;
-  const cls = node.type.prop(tokenClassNodeProp) ?? "";
-  return cls.split(" ").some((c) => SKIP_TOKENS.has(c));
+  // 行内代码的 token 类（inline-code）可能挂在父节点上，需向上遍历检查
+  let n: SyntaxNode | null = node;
+  while (n) {
+    const cls = n.type.prop(tokenClassNodeProp) ?? "";
+    if (cls.split(" ").some((c) => SKIP_TOKENS.has(c))) return true;
+    n = n.parent;
+  }
+  return false;
 }
 
 export interface DecorationDescriptor {

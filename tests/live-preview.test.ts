@@ -79,19 +79,19 @@ describe("buildHighlightDecorations - 提亮比例", () => {
 });
 
 describe("isInSkippedNodeType - 语法树节点类型检查", () => {
-  it("行内代码节点应跳过（InlineCode/CodeText/CodeMark）", () => {
-    expect(isInSkippedNodeType({ type: { name: "InlineCode" } })).toBe(true);
-    expect(isInSkippedNodeType({ type: { name: "CodeText" } })).toBe(true);
-    expect(isInSkippedNodeType({ type: { name: "CodeMark" } })).toBe(true);
+  it("行内代码节点应跳过（Obsidian 节点名 inlineCode）", () => {
+    expect(isInSkippedNodeType({ type: { name: "inlineCode" } })).toBe(true);
   });
 
-  it("代码块节点应跳过（FencedCode/CodeBlock）", () => {
-    expect(isInSkippedNodeType({ type: { name: "FencedCode" } })).toBe(true);
-    expect(isInSkippedNodeType({ type: { name: "CodeBlock" } })).toBe(true);
+  it("代码块节点应跳过（fencedCode/indentedCode）", () => {
+    expect(isInSkippedNodeType({ type: { name: "fencedCode" } })).toBe(true);
+    expect(isInSkippedNodeType({ type: { name: "indentedCode" } })).toBe(true);
   });
 
-  it("HTML 注释应跳过", () => {
+  it("HTML 注释与数学节点应跳过", () => {
     expect(isInSkippedNodeType({ type: { name: "Comment" } })).toBe(true);
+    expect(isInSkippedNodeType({ type: { name: "inlineMath" } })).toBe(true);
+    expect(isInSkippedNodeType({ type: { name: "MathBlock" } })).toBe(true);
   });
 
   it("普通段落/强调节点不跳过", () => {
@@ -100,15 +100,15 @@ describe("isInSkippedNodeType - 语法树节点类型检查", () => {
   });
 
   it("向上遍历祖先节点", () => {
-    // 行内代码的文本节点 → 祖先 InlineCode 命中
+    // 行内代码内部文本节点 → 祖先 inlineCode 命中
     const inInlineCode = {
-      type: { name: "CodeText" },
-      parent: { type: { name: "InlineCode" }, parent: null },
+      type: { name: "code-text" },
+      parent: { type: { name: "inlineCode" }, parent: null },
     };
     expect(isInSkippedNodeType(inInlineCode)).toBe(true);
     // 加粗文本 → 祖先 Paragraph 不命中
     const inBold = {
-      type: { name: "StrongEmphasis" },
+      type: { name: "strong" },
       parent: { type: { name: "Paragraph" }, parent: null },
     };
     expect(isInSkippedNodeType(inBold)).toBe(false);
