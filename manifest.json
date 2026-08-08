@@ -1,9 +1,9 @@
 {
-  "id": "dida365-renderor",
-  "name": "滴答清单渲染增强",
+  "id": "obsidian-dida365-renderor",
+  "name": "obsidian-dida365-renderor",
   "version": "1.0.0",
   "minAppVersion": "0.15.0",
-  "description": "在 Obsidian 中正确渲染滴答清单的 Markdown 扩展高亮语法：::高亮:: 与 =={#颜色}高亮==",
+  "description": "Render TickTick (滴答清单) Markdown extension highlight syntax in Obsidian: ::highlight:: and =={#color}highlight==. 在 Obsidian 中正确渲染滴答清单的高亮扩展语法。",
   "author": "ADE150",
   "isDesktopOnly": false
 }

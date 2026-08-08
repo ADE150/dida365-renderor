@@ -1,53 +1,55 @@
-# 滴答清单渲染增强（Dida365 Renderor）
+# obsidian-dida365-renderor
 
-在 Obsidian 中正确渲染滴答清单（TickTick）的 Markdown 扩展高亮语法，让你把笔记从滴答清单带到 Obsidian 时，高亮效果原样保留。
+Render [TickTick](https://ticktick.com) (滴答清单) Markdown extension highlight syntax in Obsidian, so highlights from your TickTick notes are preserved when you bring them into Obsidian.
 
-## 功能
+**简体中文版：[README.zh-CN.md](./README.zh-CN.md)**
 
-支持滴答清单的两种高亮语法：
+## Features
 
-| 语法 | 效果 |
+Supports two TickTick highlight syntaxes:
+
+| Syntax | Effect |
 | --- | --- |
-| `::高亮文本::` | 高亮，颜色跟随 Obsidian 主题 |
-| `=={#57dee2}高亮文本==` | 自定义颜色高亮，观感与滴答清单一致（默认按滴答标准提亮）|
+| `::highlight::` | Highlight with the theme's default color |
+| `=={#57dee2}highlight==` | Custom-colored highlight, tuned to match TickTick's actual rendering (lighten toward white by 60% by default) |
 
-示例：
+Example:
 
 ```markdown
-::核心交互::
-=={#57dee2}核心交互==
+::core interaction::
+=={#57dee2}core interaction==
 ```
 
-- 阅读视图与实时预览（Live Preview）均可正常渲染；光标进入高亮时展开显示原始源码，手感与原生 `==高亮==` 一致。
-- 代码块、行内代码、数学公式、链接内部不会被误处理。
-- 设置中可调整「高亮提亮比例」（0-100%，默认 60% 与滴答清单一致）。
+- Works in both Reading view and Live Preview; placing the cursor inside a highlight reveals the raw syntax, matching the feel of native `==highlight==`.
+- Inline code, code blocks, math, and links are never touched.
+- A setting lets you adjust the "highlight lighten ratio" (0–100%, default 60% to match TickTick).
 
-## 安装
+## Installation
 
-### 方法一：Obsidian 社区插件市场（上架后）
+### Option 1: Obsidian community plugins (once listed)
 
-Obsidian 设置 → 第三方插件 → 浏览 → 搜索「滴答清单渲染增强」→ 安装 → 启用。
+Settings → Community plugins → Browse → search "obsidian-dida365-renderor" → Install → Enable.
 
-### 方法二：手动安装（当前推荐）
+### Option 2: Manual install (currently recommended)
 
-1. 下载最新 [Release](https://github.com/ADE150/dida365-renderor/releases) 中的 `main.js`、`manifest.json`、`styles.css` 三个文件。
-2. 进入笔记库目录下的 `.obsidian/plugins/`，新建文件夹 `dida365-renderor`，把三个文件放进去。
-3. 重新加载 Obsidian（设置 → 关于 → 重新加载 Obsidian，或直接重启）。
-4. Obsidian 设置 → 第三方插件 → 找到「滴答清单渲染增强」→ 打开开关启用。
+1. Download `main.js`, `manifest.json`, `styles.css` from the latest [Release](https://github.com/ADE150/obsidian-dida365-renderor/releases).
+2. Create the folder `.obsidian/plugins/obsidian-dida365-renderor/` in your vault and put the three files inside.
+3. Reload Obsidian (Settings → About → Reload Obsidian, or restart).
+4. Settings → Community plugins → enable "obsidian-dida365-renderor".
 
-### 方法三：BRAT
+### Option 3: BRAT
 
-1. 安装 BRAT 插件。
-2. BRAT 中添加仓库 `ADE150/dida365-renderor` 并安装。
+1. Install the [BRAT](https://github.com/TfTHacker/obsidian42-brat) plugin.
+2. Add the repo `ADE150/obsidian-dida365-renderor` and install.
 
-## 反馈
+## Feedback
 
-遇到问题欢迎在 [GitHub Issues](https://github.com/ADE150/dida365-renderor/issues) 反馈。
+Please report issues via [GitHub Issues](https://github.com/ADE150/obsidian-dida365-renderor/issues).
 
-## 开发
+## Development
 
 ```bash
 npm install
-npm run build   # 构建 main.js
-npm test        # 单元测试
+npm run build   # build main.js
+npm test        # unit tests
 ```

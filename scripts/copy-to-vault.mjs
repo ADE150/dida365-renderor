@@ -3,7 +3,7 @@ import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
-const vaultPluginDir = "C:\\Users\\ADE\\Documents\\笔记\\.obsidian\\plugins\\dida365-renderor";
+const vaultPluginDir = "C:\\Users\\ADE\\Documents\\笔记\\.obsidian\\plugins\\obsidian-dida365-renderor";
 
 mkdirSync(vaultPluginDir, { recursive: true });
 
