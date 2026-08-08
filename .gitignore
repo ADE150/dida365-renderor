@@ -1,0 +1,11 @@
+# Obsidian plugin build artifacts
+node_modules/
+main.js
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
