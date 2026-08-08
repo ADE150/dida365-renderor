@@ -1,0 +1,10 @@
+/* 实时预览中默认高亮（::文本::）的装饰类，颜色继承主题默认高亮色 */
+.dida-highlight-default {
+  background-color: var(--text-highlight-bg, #ffff00);
+}
+
+/* 隐藏分隔符/颜色令牌用的零宽 widget，不产生可见样式 */
+.dida-delimiter-widget {
+  display: inline;
+  width: 0;
+}

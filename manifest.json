@@ -1,0 +1,9 @@
+{
+  "id": "dida365-renderor",
+  "name": "滴答清单渲染增强",
+  "version": "1.0.0",
+  "minAppVersion": "0.15.0",
+  "description": "在 Obsidian 中正确渲染滴答清单的 Markdown 扩展高亮语法：::高亮:: 与 =={#颜色}高亮==",
+  "author": "ADE150",
+  "isDesktopOnly": false
+}
